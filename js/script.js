@@ -1,86 +1,199 @@
-// Captura o formulário de contato do HTML através do seu ID
-const form = document.getElementById('contact-form');
+/* ==========================================================
+   Portfólio Erick Fabrício: interações da página
+   Tudo em JavaScript puro, sem bibliotecas.
+   ========================================================== */
 
-// Adiciona um "ouvinte de evento" que detecta quando o usuário tenta submeter o formulário
-form.addEventListener('submit', function(event) {
-    // event.preventDefault() previne o comportamento padrão do navegador de recarregar a página ao enviar o formulário
-    event.preventDefault(); 
+const raiz = document.documentElement;
 
-    // Captura os valores digitados nos campos. 
-    // O método .trim() remove espaços em branco acidentais no início e no final do texto.
-    const nome = document.getElementById('nome').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const mensagem = document.getElementById('mensagem').value.trim();
+/* ---------- 1. Tema claro/escuro ----------
+   O tema inicial já foi aplicado por um script curto no <head>.
+   Aqui só tratamos o clique e salvamos a escolha no localStorage. */
+const botaoTema = document.getElementById('alternar-tema');
 
-    // Expressão Regular (Regex) básica para verificar o padrão de e-mail.
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function atualizarRotuloTema() {
+    const escuro = raiz.getAttribute('data-theme') === 'dark';
+    botaoTema.setAttribute('aria-label', escuro ? 'Ativar tema claro' : 'Ativar tema escuro');
+}
 
-    // Etapa de Validação 1: Verifica se há algum campo obrigatório em branco
-    if (nome === '' || email === '' || mensagem === '') {
-        alert('Por favor, preencha todos os campos do formulário.');
-        return; // O return interrompe a execução do script aqui, impedindo o envio falso
+botaoTema.addEventListener('click', () => {
+    const novoTema = raiz.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    raiz.setAttribute('data-theme', novoTema);
+    try {
+        localStorage.setItem('tema', novoTema);
+    } catch (erro) {
+        // Navegação privada pode bloquear o localStorage; o tema só não fica salvo
     }
+    atualizarRotuloTema();
+});
 
-    // Etapa de Validação 2: Verifica se a estrutura do e-mail é compatível com o Regex definido
-    if (!emailRegex.test(email)) {
-        alert('Por favor, insira um endereço de e-mail válido (ex: usuario@dominio.com).');
-        return;
+atualizarRotuloTema();
+
+/* ---------- 2. Menu mobile ---------- */
+const menu = document.getElementById('menu');
+const botaoMenu = document.getElementById('menu-toggle');
+
+function abrirMenu(abrir) {
+    menu.classList.toggle('aberto', abrir);
+    botaoMenu.setAttribute('aria-expanded', String(abrir));
+    botaoMenu.setAttribute('aria-label', abrir ? 'Fechar menu' : 'Abrir menu');
+}
+
+botaoMenu.addEventListener('click', () => {
+    abrirMenu(!menu.classList.contains('aberto'));
+});
+
+// Fecha ao escolher um link, ao apertar Esc ou ao clicar fora do menu
+menu.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => abrirMenu(false));
+});
+
+document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && menu.classList.contains('aberto')) {
+        abrirMenu(false);
+        botaoMenu.focus();
     }
+});
 
-    // --- LÓGICA DE ENVIO DIRETO (FORMSPREE) ---
-    
-    // Altera visualmente o botão para dar feedback ao usuário
-    const btnSubmit = form.querySelector('button[type="submit"]');
-    const textoOriginal = btnSubmit.innerText;
-    btnSubmit.innerText = 'Enviando...';
+document.addEventListener('click', (evento) => {
+    if (menu.classList.contains('aberto') && !menu.contains(evento.target) && !botaoMenu.contains(evento.target)) {
+        abrirMenu(false);
+    }
+});
 
-    // Captura todos os campos e valores do formulário
-    const formData = new FormData(form);
+/* ---------- 3. Borda no cabeçalho ao rolar ---------- */
+const topo = document.getElementById('topo');
 
-    // O seu endpoint exclusivo do Formspree
-    const endpoint = 'https://formspree.io/f/xbdnvrzn';
+function marcarRolagem() {
+    topo.classList.toggle('rolou', window.scrollY > 8);
+}
 
-    // Dispara a requisição de forma invisível (AJAX)
-    fetch(endpoint, {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'Accept': 'application/json'
+window.addEventListener('scroll', marcarRolagem, { passive: true });
+marcarRolagem();
+
+/* ---------- 4. Link ativo no menu ----------
+   O IntersectionObserver avisa quando uma seção entra na faixa central da tela,
+   sem precisar calcular posições a cada evento de rolagem. */
+const linksMenu = [...menu.querySelectorAll('a[href^="#"]')];
+const secoes = linksMenu
+    .map((link) => document.querySelector(link.getAttribute('href')))
+    .filter(Boolean);
+
+if ('IntersectionObserver' in window) {
+    const observadorSecoes = new IntersectionObserver((entradas) => {
+        entradas.forEach((entrada) => {
+            if (!entrada.isIntersecting) return;
+            const id = '#' + entrada.target.id;
+            linksMenu.forEach((link) => {
+                const ativo = link.getAttribute('href') === id;
+                link.classList.toggle('ativo', ativo);
+                if (ativo) link.setAttribute('aria-current', 'true');
+                else link.removeAttribute('aria-current');
+            });
+        });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+
+    secoes.forEach((secao) => observadorSecoes.observe(secao));
+}
+
+/* ---------- 5. Animação de entrada dos blocos ---------- */
+const elementosRevelar = document.querySelectorAll('.revelar');
+
+if ('IntersectionObserver' in window) {
+    const observadorRevelar = new IntersectionObserver((entradas, observador) => {
+        entradas.forEach((entrada) => {
+            if (entrada.isIntersecting) {
+                entrada.target.classList.add('visivel');
+                observador.unobserve(entrada.target); // anima só uma vez
+            }
+        });
+    }, { threshold: 0.12 });
+
+    elementosRevelar.forEach((elemento) => observadorRevelar.observe(elemento));
+} else {
+    elementosRevelar.forEach((elemento) => elemento.classList.add('visivel'));
+}
+
+/* ---------- 6. Formulário de contato (Formspree) ----------
+   Mantém o mesmo endpoint do site anterior. A validação mostra o erro
+   ao lado de cada campo, em vez de usar alert(). */
+const formulario = document.getElementById('contact-form');
+const status = document.getElementById('form-status');
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const regras = {
+    nome: (valor) => (valor ? '' : 'Informe seu nome.'),
+    email: (valor) => {
+        if (!valor) return 'Informe seu e-mail.';
+        return emailRegex.test(valor) ? '' : 'Digite um e-mail válido, como voce@empresa.com.';
+    },
+    mensagem: (valor) => (valor.length >= 10 ? '' : 'Escreva uma mensagem com pelo menos 10 caracteres.')
+};
+
+function validarCampo(nomeCampo) {
+    const campo = formulario.elements[nomeCampo];
+    const mensagemErro = regras[nomeCampo](campo.value.trim());
+    const spanErro = document.getElementById('erro-' + nomeCampo);
+
+    spanErro.textContent = mensagemErro;
+    if (mensagemErro) {
+        campo.setAttribute('aria-invalid', 'true');
+        campo.setAttribute('aria-describedby', spanErro.id);
+    } else {
+        campo.removeAttribute('aria-invalid');
+        campo.removeAttribute('aria-describedby');
+    }
+    return !mensagemErro;
+}
+
+// Revalida enquanto a pessoa corrige um campo que já estava com erro
+Object.keys(regras).forEach((nomeCampo) => {
+    formulario.elements[nomeCampo].addEventListener('input', () => {
+        if (formulario.elements[nomeCampo].getAttribute('aria-invalid') === 'true') {
+            validarCampo(nomeCampo);
         }
-    })
-    .then(response => {
-        if (response.ok) {
-            // Sucesso!
-            alert('Mensagem enviada com sucesso! Obrigado pelo contato, ' + nome + '.');
-            form.reset(); // Limpa todos os campos do formulário para um novo preenchimento
-        } else {
-            // Erro na resposta da API
-            alert('Ocorreu um erro ao enviar a mensagem. Tente novamente.');
-        }
-    })
-    .catch(error => {
-        // Erro de rede (ex: usuário sem internet)
-        alert('Erro de conexão. Verifique sua internet e tente novamente.');
-    })
-    .finally(() => {
-        // Restaura o texto do botão, independentemente de dar erro ou sucesso
-        btnSubmit.innerText = textoOriginal;
     });
 });
 
-// Funcionalidade Adicional: Botão para Alternar Tema Claro/Escuro
-const themeToggleBtn = document.getElementById('theme-toggle');
+function mostrarStatus(texto, tipo) {
+    status.textContent = texto;
+    status.className = 'formulario__status ' + tipo;
+}
 
-// Ouve o clique no botão do menu
-themeToggleBtn.addEventListener('click', function() {
-    // Busca o atributo data-theme na tag <html> (o elemento root do documento)
-    const currentTheme = document.documentElement.getAttribute('data-theme');
-    
-    // Se o tema atual for escuro, ele remove o atributo (voltando para as cores claras padrão)
-    if (currentTheme === 'dark') {
-        document.documentElement.removeAttribute('data-theme');
-    } else {
-        // Se for claro, ele injeta data-theme="dark", ativando a sobrescrita de variáveis no CSS
-        document.documentElement.setAttribute('data-theme', 'dark');
+formulario.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    mostrarStatus('', '');
+
+    const camposValidos = Object.keys(regras).map(validarCampo);
+    if (camposValidos.includes(false)) {
+        const primeiroInvalido = formulario.querySelector('[aria-invalid="true"]');
+        if (primeiroInvalido) primeiroInvalido.focus();
+        return;
+    }
+
+    const botao = formulario.querySelector('button[type="submit"]');
+    const textoOriginal = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = 'Enviando...';
+
+    try {
+        const resposta = await fetch(formulario.action, {
+            method: 'POST',
+            body: new FormData(formulario),
+            headers: { Accept: 'application/json' }
+        });
+
+        if (!resposta.ok) throw new Error('Resposta ' + resposta.status);
+
+        const nome = formulario.elements.nome.value.trim().split(' ')[0];
+        mostrarStatus(`Mensagem enviada! Obrigado, ${nome}. Respondo em breve.`, 'sucesso');
+        formulario.reset();
+    } catch (erro) {
+        mostrarStatus('Não foi possível enviar agora. Tente de novo ou escreva para erickfabriciosouza@gmail.com.', 'erro');
+    } finally {
+        botao.disabled = false;
+        botao.textContent = textoOriginal;
     }
 });
+
+/* ---------- 7. Ano atual no rodapé ---------- */
+document.getElementById('ano').textContent = new Date().getFullYear();
