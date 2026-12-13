@@ -137,8 +137,8 @@
                     </p>
                 </div>
                 <ul class="numeros revelar" aria-label="Destaques">
-                    <li><strong>3</strong><span>projetos publicados</span></li>
-                    <li><strong>2</strong><span>aplicações full stack com demo online</span></li>
+                    <li><strong>4</strong><span>projetos publicados</span></li>
+                    <li><strong>3</strong><span>aplicações full stack com demo online</span></li>
                     <li><strong>MVC</strong><span>como padrão de organização</span></li>
                 </ul>
             </div>
@@ -158,6 +158,38 @@
 
                 <div class="projetos">
                     <!-- Projeto 1 -->
+                    <article class="projeto revelar">
+                        <a class="projeto__imagem" href="https://minha-carteira.onrender.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                            <picture>
+                                <source srcset="img/projetos/minha-carteira.webp" type="image/webp">
+                                <img src="img/projetos/minha-carteira.jpg" alt="" width="1200" height="750" loading="lazy">
+                            </picture>
+                        </a>
+                        <div class="projeto__corpo">
+                            <p class="projeto__tipo">Full stack · Dados e finanças</p>
+                            <h3>Minha Carteira</h3>
+                            <p>
+                                Controle de finanças pessoais com <strong>dashboard interativo de indicadores</strong>: receitas,
+                                despesas, taxa de poupança, gastos por categoria e orçado x realizado. O mesmo modelo de dados
+                                foi implementado em <strong>PostgreSQL e em MySQL</strong>; a demo online roda em PostgreSQL (Neon).
+                            </p>
+                            <ul class="projeto__destaques">
+                                <li>Views, funções, procedures e triggers de auditoria escritos em SQL</li>
+                                <li>CTEs e window functions (LAG, RANK, média móvel) para os indicadores</li>
+                                <li>Importação de CSV em transação (tudo ou nada) e exportação para Excel/Power BI</li>
+                            </ul>
+                            <ul class="tags" aria-label="Tecnologias">
+                                <li>Node.js</li><li>Express</li><li>EJS</li><li>PostgreSQL</li><li>MySQL</li><li>Chart.js</li><li>Jest</li>
+                            </ul>
+                            <div class="projeto__links">
+                                <a class="botao botao--primario botao--pequeno" href="https://minha-carteira.onrender.com" target="_blank" rel="noopener">Ver demo (PostgreSQL)</a>
+                                <a class="botao botao--secundario botao--pequeno" href="https://github.com/erickfabriciosouza/minha-carteira-postgres" target="_blank" rel="noopener">Código PostgreSQL</a>
+                                <a class="botao botao--secundario botao--pequeno" href="https://github.com/erickfabriciosouza/minha-carteira" target="_blank" rel="noopener">Código MySQL</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Projeto 2 -->
                     <article class="projeto revelar">
                         <a class="projeto__imagem" href="https://janela-certa.onrender.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
                             <picture>
@@ -188,7 +220,7 @@
                         </div>
                     </article>
 
-                    <!-- Projeto 2 -->
+                    <!-- Projeto 3 -->
                     <article class="projeto revelar">
                         <a class="projeto__imagem" href="https://plataforma-de-notificacoes-da-dengue.onrender.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
                             <picture>
@@ -219,7 +251,7 @@
                         </div>
                     </article>
 
-                    <!-- Projeto 3 -->
+                    <!-- Projeto 4 -->
                     <article class="projeto revelar">
                         <a class="projeto__imagem" href="https://erickfabriciosouza.github.io/PageLais/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
                             <picture>
@@ -275,7 +307,7 @@
                     </div>
                     <div class="habilidade revelar">
                         <h3>Bancos de dados</h3>
-                        <ul class="tags"><li>SQL</li><li>MySQL</li><li>PostgreSQL</li><li>MongoDB</li><li>Mongoose</li><li>Sequelize</li><li>Modelagem</li></ul>
+                        <ul class="tags"><li>SQL</li><li>MySQL</li><li>PostgreSQL</li><li>MongoDB</li><li>Mongoose</li><li>Sequelize</li><li>Modelagem</li><li>Views e triggers</li><li>Window functions</li></ul>
                     </div>
                     <div class="habilidade revelar">
                         <h3>Arquitetura</h3>
